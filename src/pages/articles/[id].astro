@@ -1,0 +1,377 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FeaturedBrandCard from '../../components/FeaturedBrandCard.astro';
+import BrandCta from '../../components/BrandCta.astro';
+import { FEATURED_BRAND } from '../../data/brands';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((article) => ({
+    params: { id: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+const allArticles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+
+const relatedArticles =
+  article.data.relatedSlugs.length > 0
+    ? allArticles.filter((a) => article.data.relatedSlugs.includes(a.id))
+    : allArticles.filter((a) => a.data.stage === article.data.stage && a.id !== article.id).slice(0, 4);
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const stageHubMap = {
+  recommend: { href: '/recommend/', label: '返回「机场推荐」专题' },
+  lines: { href: '/lines/', label: '返回「机场线路百科」专题' },
+  setup: { href: '/clash-tutorials/', label: '返回「Clash 客户端教程」专题' },
+  troubleshoot: { href: '/guides/', label: '返回「使用指南与排障」专题' },
+} as const;
+const stageHub = stageHubMap[article.data.stage];
+const latestArticles = allArticles.filter((a) => a.id !== article.id).slice(0, 5);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '全部文章', href: '/articles/' },
+  { name: article.data.title, href: `/articles/${article.id}/` },
+];
+
+const jsonLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.data.title,
+    description: article.data.description,
+    datePublished: article.data.pubDate,
+    dateModified: article.data.updatedDate,
+    inLanguage: SITE.lang,
+    author: {
+      '@type': 'Organization',
+      name: `${SITE.name}编辑部`,
+      url: SITE.url,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: `${SITE.name} ${SITE.enName}`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE.url}${SITE.logo}`,
+      },
+    },
+    mainEntityOfPage: `${SITE.url}/articles/${article.id}/`,
+  },
+];
+
+if (article.data.faqs.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: article.data.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+
+if (article.data.howToSteps && article.data.howToSteps.length > 0) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: article.data.title,
+    description: article.data.description,
+    step: article.data.howToSteps.map((s, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      name: s.name,
+      text: s.text,
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={`${article.data.seoTitle} - 机场优选`}
+  description={article.data.description}
+  canonicalPath={`/articles/${article.id}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container article-layout">
+      <article class="article-main">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          <span>/</span>
+          <a href="/articles/">原创文章</a>
+          <span>/</span>
+          <span>{article.data.stageLabel}</span>
+        </nav>
+
+        <header class="article-header">
+          <div class="article-badges">
+            <span class="badge badge-emerald">{article.data.stageLabel}</span>
+            <span class="badge badge-neutral">核心词：{article.data.primaryKeyword}</span>
+          </div>
+          <h1>{article.data.title}</h1>
+          <p class="article-lead">{article.data.description}</p>
+          <div class="article-meta">
+            <span>发布：{article.data.pubDate}</span>
+            <span>更新：{article.data.updatedDate}</span>
+            <span>预计阅读：{article.data.readingTime}</span>
+          </div>
+        </header>
+
+        <div class="answer-first-box">
+          <div class="af-label">核心结论 · Answer First</div>
+          <p>{article.data.description}</p>
+        </div>
+
+        {article.data.showFeaturedBrand && (
+          <div style="margin-bottom: 28px;">
+            <FeaturedBrandCard brand={FEATURED_BRAND} compact />
+          </div>
+        )}
+
+        <div class="prose card article-body">
+          <Content />
+        </div>
+
+        {article.data.faqs.length > 0 && (
+          <section class="article-faq">
+            <h2>本文常见问题（FAQ）</h2>
+            <div class="faq-list">
+              {article.data.faqs.map((f, idx) => (
+                <details class="faq-item" open={idx === 0}>
+                  <summary>{f.q}</summary>
+                  <div class="faq-answer">{f.a}</div>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {relatedArticles.length > 0 && (
+          <section class="article-related">
+            <h2>延伸阅读与相关专题</h2>
+            <div class="grid-2">
+              {relatedArticles.map((r) => (
+                <a class="card card-hover" href={`/articles/${r.id}/`} style="display:flex;flex-direction:column;gap:6px;">
+                  <span class="badge badge-neutral" style="width:fit-content;">{r.data.stageLabel}</span>
+                  <h3 style="margin:0;font-size:1rem;">{r.data.title}</h3>
+                  <p style="margin:0;font-size:0.86rem;color:var(--text-muted);">{r.data.description}</p>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+        <div class="article-back-row">
+          <a class="btn btn-secondary btn-sm" href={stageHub.href}>← {stageHub.label}</a>
+          <a class="btn btn-ghost btn-sm" href="/articles/">浏览全部文章</a>
+        </div>
+      </article>
+
+      <aside class="article-sidebar" data-pagefind-ignore>
+        <div class="card sidebar-box sidebar-featured">
+          <span class="badge badge-gold" style="width:fit-content;">全站主推 · NO.01</span>
+          <div class="sf-head">
+            <img src={FEATURED_BRAND.logo} alt="边缘节点 Logo" width="40" height="40" loading="lazy" />
+            <div>
+              <strong>{FEATURED_BRAND.name}</strong>
+              <div class="sf-sub">{FEATURED_BRAND.enName}</div>
+            </div>
+          </div>
+          <p class="sf-desc">{FEATURED_BRAND.lineType} · {FEATURED_BRAND.monthlyPriceText} · {FEATURED_BRAND.multiplier}</p>
+          <div style="display:grid;gap:8px;">
+            <BrandCta brand={FEATURED_BRAND} size="sm" label="访问边缘节点官网" />
+            <a class="btn btn-secondary btn-sm" href="/brands/edgenova/">查看深度档案</a>
+          </div>
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <div class="card sidebar-box">
+            <h3>文章目录</h3>
+            <ul class="toc-list">
+              {tocHeadings.map((h) => (
+                <li class={h.depth === 3 ? 'toc-sub' : ''}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="card sidebar-box">
+          <h3>核心专题与工具</h3>
+          <ul class="toc-list">
+            <li><a href="/rankings/">2026–2027 机场推荐排行榜</a></li>
+            <li><a href="/compare/">12 家机场多维度对比工具</a></li>
+            <li><a href="/value-airports/">高性价比机场推荐专题</a></li>
+            <li><a href="/vpn-airports/">VPN 与机场推荐专题</a></li>
+            <li><a href="/clash-airports/">Clash 机场与客户端专题</a></li>
+            <li><a href="/faq/">机场 44 问完整 FAQ 中心</a></li>
+          </ul>
+        </div>
+
+        <div class="card sidebar-box">
+          <h3>最新推荐阅读</h3>
+          <ul class="toc-list">
+            {latestArticles.map((la) => (
+              <li><a href={`/articles/${la.id}/`}>{la.data.title}</a></li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .article-header {
+    margin-bottom: 24px;
+  }
+
+  .article-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .article-lead {
+    font-size: 1.04rem;
+    color: var(--text-muted);
+    line-height: 1.75;
+    margin-bottom: 14px;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.84rem;
+    color: var(--text-light);
+  }
+
+  .article-body {
+    padding: clamp(22px, 3vw, 36px);
+    margin-bottom: 32px;
+  }
+
+  .article-faq,
+  .article-related {
+    margin-bottom: 32px;
+  }
+
+  .answer-first-box {
+    background: linear-gradient(135deg, #edf6f1 0%, #f4f9fb 100%);
+    border-left: 4px solid var(--brand-primary);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+  }
+
+  .af-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand-primary);
+    margin-bottom: 6px;
+  }
+
+  .answer-first-box p {
+    margin: 0;
+    color: var(--text-ink);
+    font-size: 0.96rem;
+    line-height: 1.75;
+  }
+
+  .article-back-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  .sidebar-featured {
+    display: grid;
+    gap: 12px;
+    background: linear-gradient(155deg, #ffffff 0%, #f1f8f4 100%);
+    border-color: rgba(27, 94, 75, 0.25);
+  }
+
+  .sf-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sf-head img {
+    border-radius: 10px;
+    background: #fff;
+    padding: 3px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .sf-sub,
+  .sf-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .article-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    display: grid;
+    gap: 18px;
+  }
+
+  .sidebar-box h3 {
+    font-size: 0.96rem;
+    margin-bottom: 12px;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+    font-size: 0.86rem;
+  }
+
+  .toc-list a {
+    color: var(--text-body);
+  }
+
+  .toc-list a:hover {
+    color: var(--brand-primary);
+  }
+
+  .toc-sub {
+    padding-left: 14px;
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 1024px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .article-sidebar {
+      position: static;
+    }
+  }
+</style>

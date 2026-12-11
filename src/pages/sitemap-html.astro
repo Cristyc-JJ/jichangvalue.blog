@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { FOOTER_LEGAL_LINKS } from '../data/site';
+
+const articles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'HTML 网站地图', href: '/sitemap-html/' },
+];
+---
+
+<BaseLayout
+  title="HTML 网站地图（全站页面索引） - 机场优选"
+  description="机场优选（jichangvalue.blog）完整 HTML 网站地图，集中列出首页、排行榜、对比工具、全部专题栏目、12 家品牌档案与原创文章。"
+  canonicalPath="/sitemap-html/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>HTML 网站地图</span></nav>
+      <h1>网站地图（HTML Sitemap）</h1>
+      <p class="section-desc" style="margin-bottom: 28px;">
+        另提供搜索引擎可读的 <a href="/sitemap.xml">XML Sitemap</a>、<a href="/sitemap-index.xml">Sitemap Index</a> 与 <a href="/rss.xml">RSS 订阅源</a>。
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h2>核心栏目与专题</h2>
+          <ul class="sm-list">
+            <li><a href="/">首页（机场优选门户）</a></li>
+            <li><a href="/recommend/">2027 机场推荐总览</a></li>
+            <li><a href="/rankings/">2026–2027 机场推荐排行榜</a></li>
+            <li><a href="/best-airports/">好用机场推荐专题</a></li>
+            <li><a href="/stable-airports/">稳定机场推荐专题</a></li>
+            <li><a href="/cheap-airports/">便宜机场推荐专题</a></li>
+            <li><a href="/value-airports/">高性价比机场推荐专题</a></li>
+            <li><a href="/vpn-airports/">VPN 推荐与 VPN 机场专题</a></li>
+            <li><a href="/clash-airports/">Clash 机场推荐专题</a></li>
+            <li><a href="/brands/">机场品牌库（12家）</a></li>
+            <li><a href="/compare/">机场多维度对比工具</a></li>
+            <li><a href="/lines/">机场线路知识百科</a></li>
+            <li><a href="/clash-tutorials/">Clash 与客户端教程</a></li>
+            <li><a href="/guides/">使用指南与故障排查</a></li>
+            <li><a href="/articles/">全部原创文章目录</a></li>
+            <li><a href="/faq/">FAQ 常见问题中心（44问）</a></li>
+            <li><a href="/search/">站内全文搜索</a></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>12 家机场品牌档案</h2>
+          <ul class="sm-list">
+            {BRANDS.map((b) => (
+              <li><a href={`/brands/${b.slug}/`}>NO.{String(b.order).padStart(2, '0')} {b.name}（{b.enName}）</a></li>
+            ))}
+          </ul>
+          <h2 style="margin-top: 24px;">站点说明</h2>
+          <ul class="sm-list">
+            {FOOTER_LEGAL_LINKS.map((l) => (
+              <li><a href={l.href}>{l.label}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>原创文章（{articles.length} 篇）</h2>
+          <ul class="sm-list">
+            {articles.map((a) => (
+              <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sm-list {
+    padding-left: 1.15rem;
+    margin: 0;
+    display: grid;
+    gap: 7px;
+    font-size: 0.9rem;
+  }
+</style>

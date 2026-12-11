@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="jv-bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B5E4B"/>
+      <stop offset="100%" stop-color="#2D7D6E"/>
+    </linearGradient>
+    <linearGradient id="jv-arc" x1="14" y1="44" x2="50" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7FD3C0"/>
+      <stop offset="100%" stop-color="#E8C78B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#jv-bg)"/>
+  <!-- Abstract runway bars -->
+  <path d="M16 44H30" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M35 44H48" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Route trajectory curve -->
+  <path d="M15 39C22 25 36 22 49 20" stroke="url(#jv-arc)" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Checkmark / preferred selection vector integrated with ascending path -->
+  <path d="M21 31L28 38L46 19" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Connected nodes -->
+  <circle cx="15" cy="39" r="3" fill="#7FD3C0"/>
+  <circle cx="48" cy="19" r="3.5" fill="#E8C78B"/>
+</svg>

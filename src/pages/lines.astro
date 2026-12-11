@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const lineArticles = (await getCollection('articles'))
+  .filter((a) => a.data.stage === 'lines')
+  .sort((a, b) => a.data.order - b.data.order);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场线路知识百科', href: '/lines/' },
+];
+---
+
+<BaseLayout
+  title="机场线路知识百科：IPLC、IEPL、BGP中转、CN2 GIA与1x倍率详解 - 机场优选"
+  description="系统学习机场线路架构：全面对比 IPLC 物理专线、IEPL 以太网专线、BGP 三网优化中转与 CN2 GIA 直连差异，看懂节点地区与流量倍率规则。"
+  canonicalPath="/lines/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>机场线路知识</span>
+      </nav>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">第二阶段 · 看懂线路</span>
+          <h1>机场线路架构与流量计费百科</h1>
+          <p class="section-desc">
+            同样标价 ¥20/月，底层线路是普通公网直连、BGP 中转还是 IPLC/IEPL 跨境专线，晚高峰体验往往天差地别。以下 8 篇专题带你彻底读懂线路术语。
+          </p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/compare/">按线路筛选 12 家品牌 →</a>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom: 36px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>线路类型</th>
+              <th>跨境方式</th>
+              <th>晚高峰抗拥塞</th>
+              <th>成本水平</th>
+              <th>常见适用场景</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>IPLC 专线</strong></td>
+              <td>点对点国际私用出租线路</td>
+              <td>高（不经过公网拥挤国际出口）</td>
+              <td>较高</td>
+              <td>长期主力办公、远程开发、稳定观影</td>
+            </tr>
+            <tr>
+              <td><strong>IEPL 专线</strong></td>
+              <td>国际以太网跨境专线</td>
+              <td>高（带宽弹性高、低抖动）</td>
+              <td>较高</td>
+              <td>跨服低丢包、多端共享、4K/8K 流媒体</td>
+            </tr>
+            <tr>
+              <td><strong>BGP 三网中转</strong></td>
+              <td>国内多运营商 BGP 入口中转出境</td>
+              <td>中高（取决于上游出口质量）</td>
+              <td>适中</td>
+              <td>预算敏感型用户、日常浏览与轻办公</td>
+            </tr>
+            <tr>
+              <td><strong>CN2 GIA 直连</strong></td>
+              <td>电信精品国际直连骨干网</td>
+              <td>电信表现佳，移动/联通视互联而定</td>
+              <td>中高</td>
+              <td>电信宽带直连场景</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3">
+        {lineArticles.map((a) => (
+          <a class="card card-hover" href={`/articles/${a.id}/`} style="display:flex;flex-direction:column;gap:8px;">
+            <span class="badge badge-lake">{a.data.primaryKeyword}</span>
+            <h3>{a.data.title}</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">{a.data.description}</p>
+            <span style="margin-top:auto;font-size:0.86rem;font-weight:600;color:var(--brand-primary);">阅读详解 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

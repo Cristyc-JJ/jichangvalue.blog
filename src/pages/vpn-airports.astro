@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedBrandCard from '../components/FeaturedBrandCard.astro';
+import BrandDirectoryCard from '../components/BrandDirectoryCard.astro';
+import { BRANDS, FEATURED_BRAND } from '../data/brands';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'VPN 推荐与 VPN 机场指南', href: '/vpn-airports/' },
+];
+---
+
+<BaseLayout
+  title="2027 VPN推荐与VPN机场指南：架构差异、专线节点与订阅选购 - 机场优选"
+  description="想找好用稳定的 VPN 推荐或 VPN 机场？机场优选深度对比传统商业 VPN 与现代协议订阅机场在分流效率、跨境专线与多端成本上的差异，并整理 12 家收录品牌参考。"
+  canonicalPath="/vpn-airports/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>VPN 机场推荐</span>
+      </nav>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">VPN 与机场专题</span>
+          <h1>2027 VPN 推荐与 VPN 机场选择指南</h1>
+          <p class="section-desc">
+            许多用户在搜索「VPN 推荐」时，真正需要的是能够精细分流国内外流量、兼顾晚高峰稳定性且支持多平台的现代协议机场订阅服务。
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/articles/vpn-vs-airport-recommendations/">阅读 VPN 与机场深度对比 →</a>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom: 34px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>传统商业 VPN</th>
+              <th>现代协议机场（VPN 机场）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>传输协议</strong></td>
+              <td>OpenVPN / WireGuard / IKEv2</td>
+              <td>Shadowsocks / Trojan / V2Ray / VLESS / Hysteria2</td>
+            </tr>
+            <tr>
+              <td><strong>国内外分流</strong></td>
+              <td>多数默认全局转发，国内网站易绕路</td>
+              <td>基于 Clash / Mihomo / Shadowrocket 规则自动分流</td>
+            </tr>
+            <tr>
+              <td><strong>跨境线路</strong></td>
+              <td>以海外公网服务器直连为主</td>
+              <td>广泛部署 IPLC、IEPL 专线与 BGP 三网优化中转</td>
+            </tr>
+            <tr>
+              <td><strong>多设备与定价</strong></td>
+              <td>常按年付捆绑，限制 5–6 台设备</td>
+              <td>支持 ¥15–¥25 灵活月付试错，多家不限设备数</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-bottom: 34px;">
+        <FeaturedBrandCard brand={FEATURED_BRAND} />
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 18px;">适合替代传统 VPN 的收录机场品牌</h2>
+      <div class="grid-3">
+        {BRANDS.slice(0, 6).map((b) => (
+          <BrandDirectoryCard brand={b} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

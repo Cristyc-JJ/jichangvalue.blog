@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { FAQ_CATEGORIES, GLOBAL_FAQS } from '../data/faq';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '常见问题中心 FAQ', href: '/faq/' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: GLOBAL_FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="机场常见问题中心 FAQ（11大分类44个深度问答）：选购、线路、倍率与安全答疑 - 机场优选"
+  description="机场优选完整 FAQ 中心，覆盖机场基础知识、推荐选择、套餐价格、节点线路、VPN区别、Clash客户端、订阅管理、故障排查、流量倍率、退款注意与隐私安全等 11 大主题 44 个实用问答。"
+  canonicalPath="/faq/"
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>FAQ 常见问题</span>
+      </nav>
+
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">机场常见问题中心 · 11 大分类 · 共 {GLOBAL_FAQS.length} 问</span>
+          <h1>机场选购、线路、客户端与安全 FAQ 完整解答</h1>
+          <p class="section-desc">
+            围绕新手与进阶用户的真实疑问，按 11 个独立主题系统整理 {GLOBAL_FAQS.length} 个实操问答，点击下方分类标签可快速跳转。
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/search/">没找到答案？站内全文搜索 →</a>
+      </div>
+
+      <div class="faq-jump-bar" aria-label="FAQ 分类快速导航">
+        {FAQ_CATEGORIES.map((cat, idx) => (
+          <a class="faq-jump-pill" href={`#faq-cat-${idx}`}>{cat}</a>
+        ))}
+      </div>
+
+      {FAQ_CATEGORIES.map((cat, idx) => {
+        const list = GLOBAL_FAQS.filter((f) => f.category === cat);
+        return (
+          <section class="faq-cat-block" id={`faq-cat-${idx}`}>
+            <h2 class="section-title" style="margin-bottom: 14px;">{cat}</h2>
+            <div class="faq-list">
+              {list.map((item, qIdx) => (
+                <details class="faq-item" open={idx === 0 && qIdx === 0}>
+                  <summary>{item.q}</summary>
+                  <div class="faq-answer">
+                    <p>{item.a}</p>
+                    {item.relatedHref && (
+                      <a href={item.relatedHref} style="font-weight:600;">{item.relatedLabel} →</a>
+                    )}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .faq-jump-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 34px;
+    padding: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .faq-jump-pill {
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-sage);
+    color: var(--text-ink);
+    font-size: 0.83rem;
+    font-weight: 500;
+  }
+
+  .faq-jump-pill:hover {
+    background: var(--brand-primary);
+    color: #ffffff;
+  }
+
+  .faq-cat-block {
+    margin-bottom: 40px;
+    scroll-margin-top: calc(var(--header-height) + 20px);
+  }
+</style>

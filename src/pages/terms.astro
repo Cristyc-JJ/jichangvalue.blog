@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '服务条款', href: '/terms/' },
+];
+---
+
+<BaseLayout
+  title="服务条款 - 机场优选"
+  description="机场优选（jichangvalue.blog）使用与服务条款说明。"
+  canonicalPath="/terms/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container" style="max-width: 860px;">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>服务条款</span></nav>
+      <h1>服务条款</h1>
+      <div class="prose card" style="padding: 30px; margin-top: 20px;">
+        <p>最近更新日期：{SITE.updatedAt}</p>
+        <h2>1. 内容性质</h2>
+        <p>本站发布的品牌档案、线路科普、客户端教程与排障指南仅供信息参考与技术学习使用。所有品牌套餐价格、节点数量与售后规则以各服务商官网实时展示为准。</p>
+        <h2>2. 知识产权</h2>
+        <p>本站原创文案、页面设计、图标及结构化整理成果归 {SITE.name}（{SITE.domain}）所有；所引用的各品牌名称与官方 Logo 商标权归对应品牌方所有。</p>
+        <h2>3. 合规使用</h2>
+        <p>请读者在遵守所在国家及地区适用法律法规的前提下阅读本站内容与使用相关网络工具。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedBrandCard from '../components/FeaturedBrandCard.astro';
+import BrandCta from '../components/BrandCta.astro';
+import { BRANDS, FEATURED_BRAND } from '../data/brands';
+import { SITE } from '../data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '2026–2027 机场推荐排行榜', href: '/rankings/' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026–2027 机场推荐排行榜（12家收录品牌）',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.order,
+    name: `${b.name} (${b.enName})`,
+    url: `${SITE.url}/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="2026–2027机场推荐排行榜：12家收录品牌参数与套餐完整对比 - 机场优选"
+  description="机场优选 2026–2027 年度机场推荐排行榜，严格按照统一品牌数据库顺序呈现边缘节点及全部 12 家机场的线路架构、月付价格、流量倍率、节点规模与客户端支持。"
+  canonicalPath="/rankings/"
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span>机场推荐排行榜</span>
+      </nav>
+
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">年度完整榜单 · 固定数据库顺序</span>
+          <h1>2026–2027 机场推荐排行榜（12家品牌全览）</h1>
+          <p class="section-desc">
+            本榜单数据全部来自机场优选统一品牌数据库，不虚构延迟测速或跑分，也不按价格或脚本自动打乱排序。你可以结合下方完整参数表与<a href="/compare/">交互对比工具</a>挑选最适合自己的套餐。
+          </p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/compare/">打开多品牌并排对比 →</a>
+      </div>
+
+      <div style="margin-bottom: 34px;">
+        <FeaturedBrandCard brand={FEATURED_BRAND} />
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 16px;">12 家机场品牌核心参数总表</h2>
+      <div class="table-wrap" style="margin-bottom: 40px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>品牌</th>
+              <th>线路架构</th>
+              <th>月付起步</th>
+              <th>月流量</th>
+              <th>年付 / 一次性</th>
+              <th>倍率</th>
+              <th>节点</th>
+              <th>支持协议</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BRANDS.map((b) => (
+              <tr class={b.featured ? 'row-featured' : ''}>
+                <td><strong>{String(b.order).padStart(2, '0')}</strong></td>
+                <td>
+                  <div class="rk-brand">
+                    <img src={b.logo} alt={`${b.name} Logo`} width="32" height="32" loading="lazy" />
+                    <div>
+                      <a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a>
+                      <div class="rk-en">{b.enName}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{b.lineType}</td>
+                <td><strong>{b.monthlyPriceText}</strong></td>
+                <td>{b.monthlyTrafficText}</td>
+                <td>
+                  <div>{b.annualPriceText}</div>
+                  <div class="rk-sub">{b.onetimePriceText}</div>
+                </td>
+                <td>{b.multiplier}</td>
+                <td>{b.nodeCountText}</td>
+                <td>{b.protocols.join(' / ')}</td>
+                <td>
+                  <div class="rk-actions">
+                    <a class="btn btn-secondary btn-sm" href={`/brands/${b.slug}/`}>档案</a>
+                    <BrandCta brand={b} size="sm" label="官网" />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>如何使用这份机场排行榜做决策？</h2>
+        <div class="grid-3" style="margin-top: 16px;">
+          <div>
+            <h3>1. 先看线路与倍率</h3>
+            <p class="section-desc">注重晚高峰连续性优先考察全线 IPLC 或 IEPL 专线；若流量消耗较大，明确 1x 倍率能显著降低真实每 GB 成本。</p>
+          </div>
+          <div>
+            <h3>2. 再看客户端与协议</h3>
+            <p class="section-desc">若使用 Clash Verge Rev、Mihomo 或 sing-box，优先选择支持 VLESS、Trojan、Hysteria2 或通用 Shadowsocks 协议的品牌。</p>
+          </div>
+          <div>
+            <h3>3. 先月付验证再长续</h3>
+            <p class="section-desc">各地宽带路由环境不同，建议先选择月付起步档验证本地日常与晚高峰表现，确认契合后再考虑季付或年付。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .row-featured {
+    background: rgba(227, 240, 234, 0.42);
+  }
+  .rk-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rk-brand img {
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--border-subtle);
+    padding: 2px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .rk-en,
+  .rk-sub {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+  .rk-actions {
+    display: flex;
+    gap: 6px;
+    white-space: nowrap;
+  }
+</style>

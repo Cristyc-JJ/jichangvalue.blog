@@ -1,0 +1,33 @@
+---
+import type { BrandProfile } from '../data/brands';
+
+export interface Props {
+  brand: BrandProfile;
+  size?: 'sm' | 'md';
+  label?: string;
+}
+
+const { brand, size = 'md', label } = Astro.props;
+const sizeClass = size === 'sm' ? 'btn-sm' : '';
+const btnText = label ?? `前往${brand.name}官网`;
+---
+
+{brand.entryStatus === 'malformed' ? (
+  <span
+    class={`btn btn-disabled ${sizeClass}`}
+    title={brand.entryNote ?? '官方入口待核验更新'}
+    aria-disabled="true"
+  >
+    官网入口核验中
+  </span>
+) : (
+  <a
+    class={`btn btn-primary ${sizeClass}`}
+    href={brand.entryUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <span>{btnText}</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+)}

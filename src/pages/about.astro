@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '关于我们', href: '/about/' },
+];
+---
+
+<BaseLayout
+  title="关于机场优选（JichangValue）：内容范围、数据库结构与编辑标准 - 机场优选"
+  description="了解机场优选（jichangvalue.blog）的定位、内容范围、12家品牌数据库结构、资料核对与更新方式，以及我们的独立编辑标准。"
+  canonicalPath="/about/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container" style="max-width: 860px;">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>关于我们</span>
+      </nav>
+      <span class="section-eyebrow">关于 {SITE.name} · {SITE.enName}</span>
+      <h1>关于机场优选（JichangValue）</h1>
+      <div class="prose card" style="padding: 30px; margin-top: 20px;">
+        <p>
+          <strong>{SITE.name}（{SITE.enName}，{SITE.domain}）</strong>是一个专注于机场品牌资料整理、跨境线路架构科普、多平台订阅客户端教程与套餐对比工具的中文内容门户。我们的口号是「{SITE.slogan}」。
+        </p>
+
+        <h2>内容覆盖范围</h2>
+        <ul>
+          <li><strong>机场品牌数据库：</strong>按统一字段收录 12 家机场品牌，呈现线路架构、明确月付/年付/一次性套餐、流量倍率、节点规模、支持协议、兼容客户端及购买注意事项。</li>
+          <li><strong>线路与计费百科：</strong>用通俗结构化语言拆解 IPLC、IEPL、BGP 中转、CN2 GIA 与流量倍率计算逻辑，帮助读者识别常见营销术语。</li>
+          <li><strong>全平台客户端教程：</strong>提供 Windows、macOS、iOS 与 Android 主流客户端（Clash Verge Rev、Mihomo、Shadowrocket、FlClash、v2rayN、sing-box）的订阅导入与分流指引。</li>
+          <li><strong>故障排查与场景指南：</strong>整理连接超时、订阅更新失败、晚高峰降速与 AI 工具节点选择等实际问题的排查路径。</li>
+        </ul>
+
+        <h2>编辑标准与资料更新方式</h2>
+        <ul>
+          <li><strong>拒绝编造缺失数据：</strong>对于未公开的季付/半年付价格、动态调整的流量配额或实时节点倍率，均如实标注“以官网为准”，不为了版面整齐虚构数字。</li>
+          <li><strong>不伪造测速与在线率：</strong>跨地区宽带运营商与时段差异显著，本站不展示虚构的“99.99%在线率”或编造的单次延迟跑分，鼓励读者先以低门槛月付在本地网络实测。</li>
+          <li><strong>入口链接核验：</strong>收录的所有品牌入口均进行常规可访问性核查；若发现链接协议异常（如格式错误）会暂停开放直达按钮并在档案中说明，避免误导用户。</li>
+          <li><strong>定期修订与记录：</strong>品牌套餐、协议支持与客户端版本变动会记录在<a href="/changelog/">更新记录</a>页面中，也欢迎通过<a href="/corrections/">内容纠错</a>反馈过时信息。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedBrandCard from '../components/FeaturedBrandCard.astro';
+import BrandDirectoryCard from '../components/BrandDirectoryCard.astro';
+import { BRANDS, FEATURED_BRAND } from '../data/brands';
+
+const clashBrands = BRANDS.filter((b) => b.clients.includes('Clash Verge Rev') || b.clients.includes('Mihomo'));
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'Clash 机场推荐', href: '/clash-airports/' },
+];
+---
+
+<BaseLayout
+  title="2027 Clash机场推荐：适配 Clash Verge Rev、Mihomo 与 Shadowrocket 的机场精选 - 机场优选"
+  description="专门面向 Clash Verge Rev、Mihomo、FlClash 与 sing-box 用户的 Clash 机场推荐专题，核对协议兼容性、规则分流体验与一键订阅支持。"
+  canonicalPath="/clash-airports/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>Clash 机场推荐</span>
+      </nav>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Clash 与 Mihomo 专属专题</span>
+          <h1>Clash 机场推荐：如何挑选兼容现代内核的订阅服务</h1>
+          <p class="section-desc">
+            随着传统 Clash 内核停止维护，当前桌面与移动端均已迁移至基于 Mihomo（Clash.Meta）的 Clash Verge Rev、FlClash 以及 sing-box。选购机场时，核对协议栈与订阅格式兼容至关重要。
+          </p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/clash-tutorials/">进入 Clash 客户端教程中心 →</a>
+      </div>
+
+      <div style="margin-bottom: 32px;">
+        <FeaturedBrandCard brand={FEATURED_BRAND} />
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 34px;">
+        <a class="card card-hover" href="/articles/windows-clash-verge-rev-guide/">
+          <span class="badge badge-emerald">Windows 首选</span>
+          <h3 style="margin-top:8px;">Clash Verge Rev 导入教程</h3>
+          <p class="section-desc">完整演示订阅拉取、规则分流与 TUN 虚拟网卡开启步骤。</p>
+        </a>
+        <a class="card card-hover" href="/articles/mihomo-airport-setup-guide/">
+          <span class="badge badge-lake">内核进阶</span>
+          <h3 style="margin-top:8px;">Mihomo 内核与覆写配置</h3>
+          <p class="section-desc">兼容 VLESS / Hysteria2 现代协议，自定义 AI 策略组分流。</p>
+        </a>
+        <a class="card card-hover" href="/articles/clash-subscription-update-failed/">
+          <span class="badge badge-gold">高频排障</span>
+          <h3 style="margin-top:8px;">Clash 订阅更新失败解决</h3>
+          <p class="section-desc">排查系统时间、代理环路、UA 伪装与订阅域名变更问题。</p>
+        </a>
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 18px;">完整兼容 Clash Verge Rev / Mihomo 的 12 家收录品牌</h2>
+      <div class="grid-3">
+        {clashBrands.map((b) => (
+          <BrandDirectoryCard brand={b} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

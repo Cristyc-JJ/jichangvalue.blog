@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedBrandCard from '../components/FeaturedBrandCard.astro';
+import BrandDirectoryCard from '../components/BrandDirectoryCard.astro';
+import { DIRECTORY_BRANDS, FEATURED_BRAND } from '../data/brands';
+
+const budgetBrands = DIRECTORY_BRANDS.filter((b) => b.monthlyPriceMin <= 22);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '便宜机场推荐', href: '/cheap-airports/' },
+];
+---
+
+<BaseLayout
+  title="便宜机场推荐：¥15–¥22 低门槛月付套餐与流量成本对比 - 机场优选"
+  description="便宜机场怎么选才不踩坑？机场优选整理 ¥15 起步月付、轻量年付及高性价比流量档位，帮助你用合理预算挑选稳定可用的机场服务。"
+  canonicalPath="/cheap-airports/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>便宜机场推荐</span>
+      </nav>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">便宜机场与低门槛月付</span>
+          <h1>便宜机场推荐：低预算月付与高性价比套餐对比</h1>
+          <p class="section-desc">
+            控制预算并不意味着盲目追求“几元不限流”的过度超售套餐。选择 ¥15–¥22 起步的正规月付档位或限时轻量年付，更能在价格与体验间取得平衡。
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/articles/cheap-airport-comparison/">阅读月付成本对比文章 →</a>
+      </div>
+
+      <div style="margin-bottom: 32px;">
+        <FeaturedBrandCard brand={FEATURED_BRAND} compact />
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 18px;">月付 ¥15–¥22 起步区间收录品牌</h2>
+      <div class="grid-3">
+        {budgetBrands.map((b) => (
+          <BrandDirectoryCard brand={b} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

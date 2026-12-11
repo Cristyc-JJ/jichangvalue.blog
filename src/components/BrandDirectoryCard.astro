@@ -1,0 +1,181 @@
+---
+import type { BrandProfile } from '../data/brands';
+import BrandCta from './BrandCta.astro';
+
+export interface Props {
+  brand: BrandProfile;
+}
+
+const { brand } = Astro.props;
+---
+
+<article class={`brand-card card card-hover ${brand.featured ? 'brand-card-featured' : ''}`}>
+  <div class="brand-card-head">
+    <div class="brand-card-id">
+      <div class="brand-logo-wrap">
+        <img src={brand.logo} alt={`${brand.name} Logo`} width="44" height="44" loading="lazy" decoding="async" />
+      </div>
+      <div>
+        <div class="brand-order">
+          NO.{String(brand.order).padStart(2, '0')}
+          {brand.featured && <span class="badge badge-gold brand-featured-tag">全站主推</span>}
+        </div>
+        <h3 class="brand-title">
+          <a href={`/brands/${brand.slug}/`}>{brand.name}</a>
+          <span class="brand-sub">{brand.enName}</span>
+        </h3>
+      </div>
+    </div>
+    <span class={`badge ${brand.featured ? 'badge-emerald' : 'badge-neutral'}`}>{brand.lineCategory}</span>
+  </div>
+
+  <p class="brand-card-summary">{brand.tagline}</p>
+
+  <dl class="brand-specs">
+    <div>
+      <dt>线路</dt>
+      <dd>{brand.lineType}</dd>
+    </div>
+    <div>
+      <dt>月付</dt>
+      <dd>{brand.monthlyPriceText}</dd>
+    </div>
+    <div>
+      <dt>节点</dt>
+      <dd>{brand.nodeCountText}</dd>
+    </div>
+    <div>
+      <dt>倍率</dt>
+      <dd>{brand.multiplier}</dd>
+    </div>
+  </dl>
+
+  <div class="brand-card-footer">
+    <a class="btn btn-secondary btn-sm" href={`/brands/${brand.slug}/`}>品牌档案</a>
+    <BrandCta brand={brand} size="sm" label="官网入口" />
+  </div>
+</article>
+
+<style>
+  .brand-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .brand-card-featured {
+    border-color: rgba(27, 94, 75, 0.34);
+    background: linear-gradient(155deg, #ffffff 0%, #f2f9f5 100%);
+    box-shadow: 0 8px 24px rgba(27, 94, 75, 0.09);
+  }
+
+  .brand-featured-tag {
+    margin-left: 6px;
+    padding: 1px 7px;
+    font-size: 0.68rem;
+  }
+
+  .brand-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand-card-id {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--bg-page);
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    place-items: center;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .brand-logo-wrap img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    border-radius: 9px;
+  }
+
+  .brand-order {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+    letter-spacing: 0.05em;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 1.06rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .brand-title a {
+    color: var(--text-ink);
+  }
+
+  .brand-title a:hover {
+    color: var(--brand-primary);
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .brand-card-summary {
+    margin: 0;
+    font-size: 0.87rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .brand-specs {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    background: var(--bg-page);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+
+  .brand-specs dt {
+    font-size: 0.74rem;
+    color: var(--text-light);
+  }
+
+  .brand-specs dd {
+    margin: 2px 0 0;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--text-ink);
+    line-height: 1.35;
+  }
+
+  .brand-card-footer {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .brand-card-footer :global(.btn) {
+    flex: 1;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '内容纠错', href: '/corrections/' },
+];
+---
+
+<BaseLayout
+  title="内容纠错与资料更新反馈 - 机场优选"
+  description="如果你发现机场优选收录的品牌价格、协议、入口链接或客户端教程有变动，请查看内容纠错核对清单与反馈方式。"
+  canonicalPath="/corrections/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container" style="max-width: 860px;">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>内容纠错</span></nav>
+      <h1>内容纠错与资料核验</h1>
+      <div class="prose card" style="padding: 30px; margin-top: 20px;">
+        <p>{SITE.name} 持续维护 12 家收录品牌档案与 30 篇专题教程。若你发现以下任一情况，可随时整理对应页面 URL 与官网截图核对信息：</p>
+        <ul>
+          <li>品牌官网套餐价格、流量配额或流量倍率规则发生变更。</li>
+          <li>新增或停用了特定代理协议（如 VLESS、Hysteria2）或客户端格式。</li>
+          <li>官网入口链接失效、跳转异常或协议变更（例如当前云界线入口格式异常待核验更新）。</li>
+          <li>教程中的客户端界面步骤随新版本有所变化。</li>
+        </ul>
+        <p>所有经核实的有效变动都将同步至对应品牌页面，并记入<a href="/changelog/">全站更新记录</a>。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

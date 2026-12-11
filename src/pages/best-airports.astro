@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedBrandCard from '../components/FeaturedBrandCard.astro';
+import BrandDirectoryCard from '../components/BrandDirectoryCard.astro';
+import { DIRECTORY_BRANDS, FEATURED_BRAND } from '../data/brands';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '好用机场推荐', href: '/best-airports/' },
+];
+---
+
+<BaseLayout
+  title="2027好用机场推荐：日常主力、多端办公与省心使用指南 - 机场优选"
+  description="好用机场怎么选？机场优选从节点地区覆盖、1x倍率透明度、客户端兼容性与多设备在线支持四大维度，梳理边缘节点与多款高口碑收录品牌。"
+  canonicalPath="/best-airports/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>好用机场推荐</span>
+      </nav>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">好用机场专题</span>
+          <h1>2027 好用机场推荐：什么才算真正省心好用？</h1>
+          <p class="section-desc">
+            真正好用的机场体现在四件事：常用地区节点齐全、晚高峰无需频繁切节点、客户端导入顺畅、以及流量倍率清晰不暗扣。
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/articles/best-airport-guide-2027/">阅读深度选购长文 →</a>
+      </div>
+
+      <div style="margin-bottom: 32px;">
+        <FeaturedBrandCard brand={FEATURED_BRAND} />
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 36px;">
+        <div class="card">
+          <h3>多设备协同无压力</h3>
+          <p class="section-desc">手机、电脑、平板同时在线时，优先考虑不限设备数或明确支持家庭共享的方案，减少频繁踢下线的困扰。</p>
+        </div>
+        <div class="card">
+          <h3>1x 倍率透明计费</h3>
+          <p class="section-desc">统一 1x 倍率意味着你看到的套餐流量就是实际可用流量，不用时刻提防高倍率节点消耗配额。</p>
+        </div>
+        <div class="card">
+          <h3>主流客户端开箱即用</h3>
+          <p class="section-desc">完整兼容 Clash Verge Rev、Mihomo、Shadowrocket 与 v2rayN，复制订阅即可一键同步节点。</p>
+        </div>
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 18px;">更多可对比的收录品牌</h2>
+      <div class="grid-3">
+        {DIRECTORY_BRANDS.slice(0, 6).map((b) => (
+          <BrandDirectoryCard brand={b} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const allArticles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+
+const stages = [
+  { key: 'recommend', title: '第一阶段：找机场与选购专题', desc: '年度排行榜、好用/稳定/便宜机场筛选框架与 VPN 概念辨析。' },
+  { key: 'lines', title: '第二阶段：看懂线路与计费规则', desc: 'IPLC、IEPL、BGP 中转、CN2 GIA、节点地区与 1x 倍率科普。' },
+  { key: 'setup', title: '第三阶段：购买与全平台客户端配置', desc: '月付/年付策略、订阅管理以及 Windows/macOS/iOS/Android 客户端教程。' },
+  { key: 'troubleshoot', title: '第四阶段：排障优化与场景实战', desc: '连接失败、订阅更新报错、晚高峰慢、高延迟与 AI 工具节点排查。' },
+] as const;
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '全部原创文章', href: '/articles/' },
+];
+---
+
+<BaseLayout
+  title="全部原创文章与四阶段机场知识库（30篇深度指南） - 机场优选"
+  description="机场优选完整原创文章目录，按找机场、看懂线路、购买与配置、排障与使用四大阶段系统归类，涵盖 30 篇机场推荐、线路科普与客户端实操指南。"
+  canonicalPath="/articles/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>全部文章</span>
+      </nav>
+
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">四阶段系统化知识库 · 共 {allArticles.length} 篇</span>
+          <h1>机场优选全部原创专题与教程</h1>
+          <p class="section-desc">
+            每一篇文章均围绕具体搜索意图与真实使用问题撰写，附带实操步骤、常见问题与站内关联延伸阅读。
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/search/">站内全文搜索 →</a>
+      </div>
+
+      {stages.map((st) => {
+        const list = allArticles.filter((a) => a.data.stage === st.key);
+        return (
+          <div style="margin-bottom: 44px;">
+            <h2 class="section-title">{st.title}</h2>
+            <p class="section-desc" style="margin-bottom: 18px;">{st.desc}</p>
+            <div class="grid-3">
+              {list.map((article) => (
+                <a class="card card-hover" href={`/articles/${article.id}/`} style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span class="badge badge-emerald">{article.data.stageLabel}</span>
+                    <span style="font-size:0.78rem;color:var(--text-light);">{article.data.readingTime}</span>
+                  </div>
+                  <h3>{article.data.title}</h3>
+                  <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">{article.data.description}</p>
+                  <span style="margin-top:auto;padding-top:6px;font-size:0.86rem;font-weight:600;color:var(--brand-primary);">阅读全文 →</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

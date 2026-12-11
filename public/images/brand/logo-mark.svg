@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="jv-m-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B5E4B"/>
+      <stop offset="60%" stop-color="#226F5B"/>
+      <stop offset="100%" stop-color="#3A7CA5"/>
+    </linearGradient>
+    <linearGradient id="jv-m-arc" x1="14" y1="44" x2="50" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8DE0CD"/>
+      <stop offset="100%" stop-color="#E7C582"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#jv-m-bg)"/>
+  <path d="M15 46H29" stroke="rgba(255,255,255,0.38)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M35 46H49" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M14 40C21 25 36 22 50 19" stroke="url(#jv-m-arc)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M21 31.5L28 38.5L47 18.5" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="14" cy="40" r="3" fill="#8DE0CD"/>
+  <circle cx="48" cy="18.5" r="3.6" fill="#E7C582"/>
+</svg>

@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FeaturedBrandCard from '../../components/FeaturedBrandCard.astro';
+import BrandDirectoryCard from '../../components/BrandDirectoryCard.astro';
+import { BRANDS, FEATURED_BRAND } from '../../data/brands';
+import { SITE } from '../../data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场品牌库', href: '/brands/' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '机场优选 12 家机场品牌数据库',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.order,
+    name: `${b.name} (${b.enName})`,
+    url: `${SITE.url}/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="机场品牌库（12家收录品牌档案与套餐资料） - 机场优选"
+  description="机场优选完整收录 12 家中文机场品牌档案，包含全站主推边缘节点 EdgeNova 及极连云、光年梯、速界、快狸、可信云等品牌的线路架构、套餐价格与客户端兼容资料。"
+  canonicalPath="/brands/"
+  breadcrumbs={breadcrumbs}
+  jsonLd={jsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span>机场品牌库</span>
+      </nav>
+
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">统一结构品牌数据库 · 共 12 家</span>
+          <h1>机场品牌数据库</h1>
+          <p class="section-desc">
+            每一家收录品牌均按统一字段整理线路架构、月付/年付/一次性套餐、流量倍率、节点地区、支持协议与使用注意事项，拒绝编造缺失数据。
+          </p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/compare/">打开多品牌对比工具 →</a>
+      </div>
+
+      <div style="margin-bottom: 36px;">
+        <FeaturedBrandCard brand={FEATURED_BRAND} />
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 20px;">全部 12 家收录品牌目录</h2>
+      <div class="grid-3">
+        {BRANDS.map((brand) => (
+          <BrandDirectoryCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

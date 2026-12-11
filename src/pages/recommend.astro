@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedBrandCard from '../components/FeaturedBrandCard.astro';
+import BrandDirectoryCard from '../components/BrandDirectoryCard.astro';
+import { DIRECTORY_BRANDS, FEATURED_BRAND } from '../data/brands';
+
+const articles = (await getCollection('articles'))
+  .filter((a) => a.data.stage === 'recommend')
+  .sort((a, b) => a.data.order - b.data.order);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '2027 机场推荐', href: '/recommend/' },
+];
+---
+
+<BaseLayout
+  title="2027机场推荐：综合选购指南、品牌筛选与避坑原则 - 机场优选"
+  description="机场优选 2027 机场推荐专题，结合线路架构、流量倍率、客户端兼容与真实月付门槛，整理全站主推边缘节点及 12 家收录品牌的选购策略。"
+  canonicalPath="/recommend/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>2027 机场推荐</span>
+      </nav>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">第一阶段 · 找机场</span>
+          <h1>2026–2027 机场推荐与综合选购总览</h1>
+          <p class="section-desc">
+            挑机场不是看广告话术，而是看线路架构、倍率透明度、协议兼容性与月付试错成本。本页汇总全站核心推荐逻辑与对应专题。
+          </p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/rankings/">查看 12 家完整排行榜 →</a>
+      </div>
+
+      <div style="margin-bottom: 36px;">
+        <FeaturedBrandCard brand={FEATURED_BRAND} />
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 18px;">机场选购核心专题文章</h2>
+      <div class="grid-3" style="margin-bottom: 42px;">
+        {articles.map((a) => (
+          <a class="card card-hover" href={`/articles/${a.id}/`} style="display:flex;flex-direction:column;gap:8px;">
+            <span class="badge badge-emerald">{a.data.stageLabel}</span>
+            <h3>{a.data.title}</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">{a.data.description}</p>
+            <span style="margin-top:auto;font-size:0.86rem;font-weight:600;color:var(--brand-primary);">阅读全文 →</span>
+          </a>
+        ))}
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 18px;">其余 11 家收录品牌速览</h2>
+      <div class="grid-3">
+        {DIRECTORY_BRANDS.map((b) => (
+          <BrandDirectoryCard brand={b} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

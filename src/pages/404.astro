@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到（404） - 机场优选"
+  description="你访问的页面不存在或已移动，可返回机场优选首页、排行榜或使用站内搜索查找所需内容。"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <section class="section">
+    <div class="container" style="max-width: 680px; text-align: center;">
+      <span class="section-eyebrow">404 NOT FOUND</span>
+      <h1>抱歉，未找到该页面</h1>
+      <p class="section-desc" style="margin-inline: auto; margin-bottom: 24px;">
+        该链接可能已失效或地址输入有误。你可以返回首页、浏览 2026–2027 机场推荐排行榜，或直接通过站内搜索查找。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+        <a class="btn btn-primary" href="/">返回首页</a>
+        <a class="btn btn-secondary" href="/rankings/">查看机场排行榜</a>
+        <a class="btn btn-ghost" href="/search/">站内搜索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

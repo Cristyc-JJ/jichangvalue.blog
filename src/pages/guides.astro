@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const troubleshootArticles = (await getCollection('articles'))
+  .filter((a) => a.data.stage === 'troubleshoot')
+  .sort((a, b) => a.data.order - b.data.order);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '使用指南与故障排查', href: '/guides/' },
+];
+---
+
+<BaseLayout
+  title="机场使用指南与故障排查中心：从新手入门到排障优化 - 机场优选"
+  description="机场优选四阶段使用指南，涵盖新手选购路径、连接失败排查、Clash 订阅更新报错、晚高峰降速定位、高延迟排查与 AI 工具节点配置。"
+  canonicalPath="/guides/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>使用指南</span>
+      </nav>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">系统化学习路径</span>
+          <h1>机场使用指南与故障排查中心</h1>
+          <p class="section-desc">
+            参照四阶段学习框架：找机场 → 看懂线路 → 购买与配置 → 排障与使用。下方重点呈现高频排障与实战指南。
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/articles/">查看全部 30 篇文章 →</a>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 36px;">
+        <a class="card card-hover" href="/recommend/">
+          <span class="badge badge-emerald">STAGE 01</span>
+          <h3 style="margin-top:10px;">找机场</h3>
+          <p class="section-desc">排行榜、场景专题与 12 家品牌档案。</p>
+        </a>
+        <a class="card card-hover" href="/lines/">
+          <span class="badge badge-lake">STAGE 02</span>
+          <h3 style="margin-top:10px;">看懂线路</h3>
+          <p class="section-desc">IPLC、IEPL、BGP 与 1x 倍率科普。</p>
+        </a>
+        <a class="card card-hover" href="/clash-tutorials/">
+          <span class="badge badge-gold">STAGE 03</span>
+          <h3 style="margin-top:10px;">购买与配置</h3>
+          <p class="section-desc">全平台客户端导入与规则分流。</p>
+        </a>
+        <a class="card card-hover" href="#troubleshoot-list">
+          <span class="badge badge-neutral">STAGE 04</span>
+          <h3 style="margin-top:10px;">排障与使用</h3>
+          <p class="section-desc">断连、订阅报错、晚高峰与 AI 节点。</p>
+        </a>
+      </div>
+
+      <h2 class="section-title" id="troubleshoot-list" style="margin-bottom: 18px;">第四阶段：故障排查与场景实战</h2>
+      <div class="grid-3">
+        {troubleshootArticles.map((a) => (
+          <a class="card card-hover" href={`/articles/${a.id}/`} style="display:flex;flex-direction:column;gap:8px;">
+            <span class="badge badge-neutral">{a.data.primaryKeyword}</span>
+            <h3>{a.data.title}</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">{a.data.description}</p>
+            <span style="margin-top:auto;font-size:0.86rem;font-weight:600;color:var(--brand-primary);">查看排障步骤 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

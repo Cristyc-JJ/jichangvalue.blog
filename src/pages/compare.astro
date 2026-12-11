@@ -1,0 +1,488 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场对比工具', href: '/compare/' },
+];
+
+const brandsPayload = BRANDS.map((b) => ({
+  order: b.order,
+  slug: b.slug,
+  name: b.name,
+  enName: b.enName,
+  featured: b.featured,
+  logo: b.logo,
+  lineType: b.lineType,
+  lineCategory: b.lineCategory,
+  monthlyPriceMin: b.monthlyPriceMin,
+  monthlyPriceText: b.monthlyPriceText,
+  monthlyTrafficText: b.monthlyTrafficText,
+  annualPriceText: b.annualPriceText,
+  onetimePriceText: b.onetimePriceText,
+  hasAnnual: b.annualPriceText.includes('¥'),
+  hasOnetime: b.onetimePriceText.includes('¥'),
+  multiplier: b.multiplier,
+  multiplierFilter: b.multiplierFilter,
+  nodeCountText: b.nodeCountText,
+  nodeRegions: b.nodeRegions,
+  protocols: b.protocols,
+  clients: b.clients,
+  deviceLimit: b.deviceLimit,
+  entryUrl: b.entryStatus === 'malformed' ? '' : b.entryUrl,
+  entryStatus: b.entryStatus,
+}));
+---
+
+<BaseLayout
+  title="机场对比工具：按价格、线路、倍率、地区与客户端多维度筛选比较 - 机场优选"
+  description="机场优选在线机场对比工具，支持按品牌搜索、月付价格、IPLC/IEPL/BGP线路、1x倍率、节点地区、客户端与套餐周期筛选，并支持多品牌并排参数对比。"
+  canonicalPath="/compare/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span>机场对比工具</span>
+      </nav>
+
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">实时参数筛选 · 统一品牌数据库</span>
+          <h1>机场多维度筛选与并排对比工具</h1>
+          <p class="section-desc">
+            支持按价格、线路架构、流量倍率、节点地区、客户端及套餐周期实时筛选，勾选任意 2 家或多家品牌即可在下方生成并排对比表。对比结果仅用于参数对照，不会自动改变全站主推品牌配置。
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="reset-filters">重置全部筛选</button>
+      </div>
+
+      <!-- 筛选控制面板 -->
+      <div class="card filter-panel">
+        <div class="filter-grid">
+          <label class="filter-field">
+            <span>品牌搜索</span>
+            <input type="search" id="f-search" placeholder="输入品牌中英文，如 边缘节点 / EdgeNova" />
+          </label>
+
+          <label class="filter-field">
+            <span>月付起步价格</span>
+            <select id="f-price">
+              <option value="all">全部价位</option>
+              <option value="18">¥18 及以下</option>
+              <option value="22">¥22 及以下</option>
+              <option value="23">¥23 及以上</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>线路架构</span>
+            <select id="f-line">
+              <option value="all">全部线路</option>
+              <option value="IPLC">纯 IPLC 专线</option>
+              <option value="IEPL">IEPL 专线</option>
+              <option value="BGP">BGP 中转</option>
+              <option value="HYBRID">IPLC/IEPL/BGP 混合</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>流量倍率</span>
+            <select id="f-multiplier">
+              <option value="all">全部倍率规则</option>
+              <option value="1x">明确 1x 倍率</option>
+              <option value="official">以官网实时标注为准</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>节点地区</span>
+            <select id="f-region">
+              <option value="all">全部常见地区</option>
+              <option value="香港">香港</option>
+              <option value="日本">日本</option>
+              <option value="新加坡">新加坡</option>
+              <option value="美国">美国</option>
+              <option value="台湾">台湾</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>支持客户端</span>
+            <select id="f-client">
+              <option value="all">全部主流客户端</option>
+              <option value="Clash Verge Rev">Clash Verge Rev</option>
+              <option value="Mihomo">Mihomo</option>
+              <option value="Shadowrocket">Shadowrocket</option>
+              <option value="sing-box">sing-box</option>
+              <option value="v2rayN">v2rayN</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>套餐周期</span>
+            <select id="f-cycle">
+              <option value="all">全部周期</option>
+              <option value="annual">含明确年付标价</option>
+              <option value="onetime">含一次性不限时包</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="filter-status-bar">
+          <span id="filter-count">当前匹配 12 家品牌</span>
+          <span id="selected-count">已勾选 3 家参与并排对比</span>
+        </div>
+      </div>
+
+      <!-- 品牌勾选列表 -->
+      <div class="compare-picker" id="brand-picker" aria-label="选择要对比的品牌">
+        {BRANDS.map((b, idx) => (
+          <label class={`picker-item card ${idx < 3 ? 'is-selected' : ''}`} data-slug={b.slug}>
+            <input
+              type="checkbox"
+              class="brand-check"
+              value={b.slug}
+              checked={idx < 3}
+            />
+            <img src={b.logo} alt={`${b.name} Logo`} width="34" height="34" loading="lazy" />
+            <div class="picker-info">
+              <div class="picker-name">
+                <strong>{b.name}</strong>
+                {b.featured && <span class="badge badge-gold picker-badge">主推</span>}
+              </div>
+              <div class="picker-meta">{b.monthlyPriceText} · {b.lineCategory}</div>
+            </div>
+          </label>
+        ))}
+      </div>
+
+      <!-- 并排对比矩阵 -->
+      <div class="compare-matrix-section">
+        <div class="section-head" style="margin-bottom: 16px;">
+          <div>
+            <h2 class="section-title">已选品牌并排对比表</h2>
+            <p class="section-desc">建议勾选 2 至 5 家品牌进行清晰横向对照，默认展示排名前 3 家。</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="select-top3">恢复默认 3 家对比</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="compare-table">
+            <thead id="compare-thead"></thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script id="brands-json" type="application/json" set:html={JSON.stringify(brandsPayload)} />
+  <script>
+    interface CompareBrand {
+      order: number;
+      slug: string;
+      name: string;
+      enName: string;
+      featured: boolean;
+      logo: string;
+      lineType: string;
+      lineCategory: string;
+      monthlyPriceMin: number;
+      monthlyPriceText: string;
+      monthlyTrafficText: string;
+      annualPriceText: string;
+      onetimePriceText: string;
+      hasAnnual: boolean;
+      hasOnetime: boolean;
+      multiplier: string;
+      multiplierFilter: string;
+      nodeCountText: string;
+      nodeRegions: string[];
+      protocols: string[];
+      clients: string[];
+      deviceLimit: string;
+      entryUrl: string;
+      entryStatus: string;
+    }
+
+    const raw = document.getElementById('brands-json')?.textContent ?? '[]';
+    const brands: CompareBrand[] = JSON.parse(raw);
+
+    const searchInput = document.getElementById('f-search') as HTMLInputElement;
+    const priceSelect = document.getElementById('f-price') as HTMLSelectElement;
+    const lineSelect = document.getElementById('f-line') as HTMLSelectElement;
+    const multSelect = document.getElementById('f-multiplier') as HTMLSelectElement;
+    const regionSelect = document.getElementById('f-region') as HTMLSelectElement;
+    const clientSelect = document.getElementById('f-client') as HTMLSelectElement;
+    const cycleSelect = document.getElementById('f-cycle') as HTMLSelectElement;
+    const filterCount = document.getElementById('filter-count')!;
+    const selectedCount = document.getElementById('selected-count')!;
+    const thead = document.getElementById('compare-thead')!;
+    const tbody = document.getElementById('compare-tbody')!;
+    const pickerItems = Array.from(document.querySelectorAll<HTMLLabelElement>('.picker-item'));
+    const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('.brand-check'));
+
+    // Read URL ?brands=slug1,slug2
+    const params = new URLSearchParams(window.location.search);
+    const preset = params.get('brands');
+    if (preset) {
+      const slugs = preset.split(',').filter(Boolean);
+      if (slugs.length === 1 && slugs[0] !== 'edgenova') {
+        slugs.unshift('edgenova');
+      }
+      if (slugs.length > 0) {
+        checkboxes.forEach((cb) => {
+          cb.checked = slugs.includes(cb.value);
+        });
+      }
+    }
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      const price = priceSelect.value;
+      const line = lineSelect.value;
+      const mult = multSelect.value;
+      const region = regionSelect.value;
+      const client = clientSelect.value;
+      const cycle = cycleSelect.value;
+
+      let matched = 0;
+      pickerItems.forEach((el) => {
+        const slug = el.dataset.slug!;
+        const b = brands.find((item) => item.slug === slug)!;
+        let ok = true;
+        if (q && !(`${b.name} ${b.enName} ${b.lineType}`.toLowerCase().includes(q))) ok = false;
+        if (price === '18' && b.monthlyPriceMin > 18) ok = false;
+        if (price === '22' && b.monthlyPriceMin > 22) ok = false;
+        if (price === '23' && b.monthlyPriceMin < 23) ok = false;
+        if (line !== 'all' && b.lineCategory !== line) ok = false;
+        if (mult !== 'all' && b.multiplierFilter !== mult) ok = false;
+        if (region !== 'all' && !b.nodeRegions.includes(region)) ok = false;
+        if (client !== 'all' && !b.clients.includes(client)) ok = false;
+        if (cycle === 'annual' && !b.hasAnnual) ok = false;
+        if (cycle === 'onetime' && !b.hasOnetime) ok = false;
+
+        el.style.display = ok ? '' : 'none';
+        if (ok) matched++;
+      });
+
+      filterCount.textContent = `当前匹配 ${matched} 家品牌`;
+      renderComparison();
+    }
+
+    function renderComparison() {
+      const selectedSlugs = checkboxes.filter((cb) => cb.checked).map((cb) => cb.value);
+      pickerItems.forEach((el) => {
+        const cb = el.querySelector<HTMLInputElement>('.brand-check')!;
+        el.classList.toggle('is-selected', cb.checked);
+      });
+
+      selectedCount.textContent = `已勾选 ${selectedSlugs.length} 家参与并排对比`;
+      const selected = brands.filter((b) => selectedSlugs.includes(b.slug));
+
+      if (selected.length === 0) {
+        thead.innerHTML = '<tr><th>提示</th></tr>';
+        tbody.innerHTML = '<tr><td>请至少勾选 2 家品牌进行参数对比。</td></tr>';
+        return;
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th style="width: 150px;">对比维度</th>
+          ${selected
+            .map(
+              (b) => `
+              <th>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <img src="${b.logo}" alt="${b.name}" width="26" height="26" style="border-radius:6px;background:#fff;padding:2px;" />
+                  <div>
+                    <a href="/brands/${b.slug}/" style="color:inherit;">${b.name}</a>
+                    <div style="font-size:0.74rem;color:var(--text-muted);font-weight:400;">${b.enName}</div>
+                  </div>
+                </div>
+              </th>`
+            )
+            .join('')}
+        </tr>
+      `;
+
+      const rows: [string, (b: CompareBrand) => string][] = [
+        ['收录序号', (b) => `NO.${String(b.order).padStart(2, '0')}${b.featured ? ' · 全站主推' : ''}`],
+        ['月付起步价', (b) => `<strong>${b.monthlyPriceText}</strong>`],
+        ['月付流量', (b) => b.monthlyTrafficText],
+        ['年付套餐', (b) => b.annualPriceText],
+        ['一次性套餐', (b) => b.onetimePriceText],
+        ['线路架构', (b) => b.lineType],
+        ['流量倍率', (b) => b.multiplier],
+        ['节点规模', (b) => b.nodeCountText],
+        ['常见地区', (b) => b.nodeRegions.join('、')],
+        ['代理协议', (b) => b.protocols.join(' / ')],
+        ['兼容客户端', (b) => b.clients.join('、')],
+        ['设备支持', (b) => b.deviceLimit],
+        [
+          '详情与入口',
+          (b) =>
+            `<div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <a class="btn btn-secondary btn-sm" href="/brands/${b.slug}/">查看档案</a>
+              ${
+                b.entryStatus === 'malformed'
+                  ? '<span class="btn btn-disabled btn-sm">入口核验中</span>'
+                  : `<a class="btn btn-primary btn-sm" href="${b.entryUrl}" target="_blank" rel="noopener noreferrer">官网 ↗</a>`
+              }
+            </div>`,
+        ],
+      ];
+
+      tbody.innerHTML = rows
+        .map(
+          ([label, fn]) => `
+          <tr>
+            <th>${label}</th>
+            ${selected.map((b) => `<td>${fn(b)}</td>`).join('')}
+          </tr>`
+        )
+        .join('');
+    }
+
+    [searchInput, priceSelect, lineSelect, multSelect, regionSelect, clientSelect, cycleSelect].forEach((ctrl) => {
+      ctrl.addEventListener('input', applyFilters);
+      ctrl.addEventListener('change', applyFilters);
+    });
+
+    checkboxes.forEach((cb) => cb.addEventListener('change', renderComparison));
+
+    document.getElementById('reset-filters')?.addEventListener('click', () => {
+      searchInput.value = '';
+      priceSelect.value = 'all';
+      lineSelect.value = 'all';
+      multSelect.value = 'all';
+      regionSelect.value = 'all';
+      clientSelect.value = 'all';
+      cycleSelect.value = 'all';
+      applyFilters();
+    });
+
+    document.getElementById('select-top3')?.addEventListener('click', () => {
+      checkboxes.forEach((cb, i) => {
+        cb.checked = i < 3;
+      });
+      renderComparison();
+    });
+
+    applyFilters();
+  </script>
+</BaseLayout>
+
+<style>
+  .filter-panel {
+    margin-bottom: 24px;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-ink);
+  }
+
+  .filter-field input,
+  .filter-field select {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-medium);
+    background: var(--bg-page);
+    color: var(--text-ink);
+    font-size: 0.9rem;
+    font-family: inherit;
+  }
+
+  .filter-status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .compare-picker {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .picker-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+  }
+
+  .picker-item.is-selected {
+    border-color: var(--brand-primary);
+    background: var(--brand-primary-soft);
+  }
+
+  .picker-item img {
+    border-radius: 8px;
+    background: #fff;
+    padding: 2px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .picker-info {
+    min-width: 0;
+  }
+
+  .picker-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+
+  .picker-badge {
+    padding: 1px 6px;
+    font-size: 0.68rem;
+  }
+
+  .picker-meta {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  @media (max-width: 1024px) {
+    .filter-grid,
+    .compare-picker {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .filter-grid,
+    .compare-picker {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

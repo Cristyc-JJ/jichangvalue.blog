@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedBrandCard from '../components/FeaturedBrandCard.astro';
+import BrandDirectoryCard from '../components/BrandDirectoryCard.astro';
+import { DIRECTORY_BRANDS, FEATURED_BRAND } from '../data/brands';
+
+const lineBrands = DIRECTORY_BRANDS.filter((b) => b.lineCategory === 'IPLC' || b.lineCategory === 'IEPL' || b.lineCategory === 'HYBRID');
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '稳定机场推荐', href: '/stable-airports/' },
+];
+---
+
+<BaseLayout
+  title="稳定机场推荐：IPLC/IEPL专线架构与晚高峰稳定性判断指南 - 机场优选"
+  description="稳定机场怎么判断？机场优选聚焦 IPLC 物理专线、IEPL 以太网专线与双入口冗余架构，帮助你筛选晚高峰低抖动、适合长期办公与远程开发的稳定机场。"
+  canonicalPath="/stable-airports/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>稳定机场推荐</span>
+      </nav>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">稳定机场专题 · 专线优先</span>
+          <h1>稳定机场推荐：如何看懂晚高峰稳定性的底层逻辑</h1>
+          <p class="section-desc">
+            晚高峰 20:00–23:30 是公网国际出口最拥挤的时段。想要长期稳定，核心在于跨境段是否采用 IPLC/IEPL 专线以及入口是否具备多线冗余。
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/articles/stable-airport-guide/">阅读稳定机场判断方法 →</a>
+      </div>
+
+      <div style="margin-bottom: 32px;">
+        <FeaturedBrandCard brand={FEATURED_BRAND} />
+      </div>
+
+      <h2 class="section-title" style="margin-bottom: 18px;">采用专线或混合专线架构的收录品牌</h2>
+      <div class="grid-3">
+        {lineBrands.map((b) => (
+          <BrandDirectoryCard brand={b} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

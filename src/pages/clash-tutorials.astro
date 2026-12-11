@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const setupArticles = (await getCollection('articles'))
+  .filter((a) => a.data.stage === 'setup')
+  .sort((a, b) => a.data.order - b.data.order);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'Clash 与全平台客户端教程', href: '/clash-tutorials/' },
+];
+---
+
+<BaseLayout
+  title="Clash教程与全平台机场客户端配置指南（Windows/macOS/iOS/Android） - 机场优选"
+  description="机场优选全平台客户端教程中心，覆盖 Clash Verge Rev、Mihomo、Shadowrocket 小火箭、FlClash、v2rayN 与 sing-box 的订阅导入、规则分流与更新配置。"
+  canonicalPath="/clash-tutorials/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a><span>/</span><span>Clash 与客户端教程</span>
+      </nav>
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">第三阶段 · 购买与配置</span>
+          <h1>Clash 与全平台机场客户端配置教程</h1>
+          <p class="section-desc">
+            选好机场套餐后，只需复制订阅链接导入对应系统客户端即可使用。下面按 Windows、macOS、iOS、Android 及热门内核提供完整实操步骤。
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/articles/clash-subscription-update-failed/">订阅更新失败排障 →</a>
+      </div>
+
+      <div class="grid-3">
+        {setupArticles.map((a) => (
+          <a class="card card-hover" href={`/articles/${a.id}/`} style="display:flex;flex-direction:column;gap:8px;">
+            <span class="badge badge-emerald">{a.data.primaryKeyword}</span>
+            <h3>{a.data.title}</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin:0;">{a.data.description}</p>
+            <span style="margin-top:auto;font-size:0.86rem;font-weight:600;color:var(--brand-primary);">查看教程 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

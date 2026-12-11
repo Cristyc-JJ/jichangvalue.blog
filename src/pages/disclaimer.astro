@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '免责声明', href: '/disclaimer/' },
+];
+---
+
+<BaseLayout
+  title="免责声明 - 机场优选"
+  description="机场优选（jichangvalue.blog）信息时效性、网络波动及外部服务免责声明。"
+  canonicalPath="/disclaimer/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container" style="max-width: 860px;">
+      <nav class="breadcrumb"><a href="/">首页</a><span>/</span><span>免责声明</span></nav>
+      <h1>免责声明</h1>
+      <div class="prose card" style="padding: 30px; margin-top: 20px;">
+        <p>最近更新日期：{SITE.updatedAt}</p>
+        <ul>
+          <li><strong>价格与套餐变动：</strong>机场服务商可能随时调整套餐价格、月流量配额、节点地区或并发限制。下单前请务必在对应品牌官网结算页核对最新说明。</li>
+          <li><strong>网络环境差异：</strong>实际连接速度与延迟受本地宽带运营商、路由器性能、客户端配置以及国际出口瞬时波动影响，本站不对任何具体网络表现作绝对承诺。</li>
+          <li><strong>试错建议：</strong>首次使用任何陌生服务时，建议优先选择月付小额档位并做好独立密码隔离，谨慎评估长周期一次性大额支出。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
