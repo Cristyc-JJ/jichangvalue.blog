@@ -263,7 +263,7 @@ export const BRANDS: BrandProfile[] = [
     faqs: [
       { q: '老版本 Clash for Windows 能用光年梯吗？', a: '由于包含 VLESS 和 Hysteria2 协议，建议使用仍在维护的 Clash Verge Rev、Mihomo、FlClash 或 sing-box，避免老旧内核无法识别节点。' },
     ],
-    entryUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
+    entryUrl: 'https://gnt001.gntvipaff.cc/#/?code==5bgItxnH',
     entryStatus: 'active',
   },
   {
